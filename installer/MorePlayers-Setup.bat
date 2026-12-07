@@ -52,6 +52,7 @@ $Games = [ordered]@{
               'Give everyone in the lobby the same mod version.')
   }
 }
+$Version = '1.2.1'
 # Stable link first (a redirect on cocolee.co, so the repo can be renamed); GitHub raw as fallback.
 $SelfUrls = @('https://leechengmods.cocolee.co/setup.bat',
               'https://raw.githubusercontent.com/CodyLee117/crack-moreplayers-incrementalfix/main/installer/MorePlayers-Setup.bat')
@@ -182,7 +183,8 @@ function Check-Update {
     $cur = [IO.File]::ReadAllText($env:MP_SELF)
     $norm = { param($x) ($x -replace "`r`n", "`n").TrimEnd() }
     if (-not $new.StartsWith('<# : batch part') -or (& $norm $new) -eq (& $norm $cur)) { return }
-    Say 'A newer version of this installer is available.' Yellow
+    $nv = [regex]::Match($new, '(?m)^\$Version = ''([^'']+)''').Groups[1].Value
+    if ($nv) { Say "Update available: version $nv (you have $Version)." Yellow } else { Say "Update available (you have $Version)." Yellow }
     if ((Read-Host 'Update the installer now? [Y/n]') -match '^(n|no)$') { return }
     [IO.File]::WriteAllText($env:MP_SELF + '.new', ((& $norm $new) -replace "`n", "`r`n") + "`r`n", [Text.Encoding]::ASCII)
     exit 0
@@ -226,7 +228,7 @@ function Pick-Game {
 
 # ------------------------------------------------- main -------------------------------------------------
 try {
-  Say "Lee Cheng Mod Manager" Cyan
+  Say "Lee Cheng Mod Manager v$Version" Cyan
   Check-Update
   $key = Pick-Game
   if (-not $key) { Say "Nothing changed."; exit 0 }
