@@ -13,5 +13,5 @@ if [ ! -f "$SRC" ]; then
 fi
 mkdir -p "$DST"
 cp "$SRC" "$DST/MorePlayersIncrementalFix.dll"
-cp "$REPO/manifest.json" "$REPO/README.md" "$DST/"
+cp "$REPO/manifest.json" "$REPO/MorePlayersIncrementalFix/README.md" "$DST/"
 echo "deployed: $DST"

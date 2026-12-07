@@ -1,0 +1,48 @@
+# Adding a game
+
+A game is one entry in the `$Games` table at the top of `installer/LeeChengMods.bat`. It needs no other code: the game picker, Steam lookup, install, disable/enable and uninstall all read that entry.
+
+## Does the game fit?
+
+The installer only handles games that fit these limits:
+
+- **Unity Mono, 64-bit Windows.** It installs the BepInEx 5 x64 pack (`winhttp.dll` doorstop). An IL2CPP game (one with `GameAssembly.dll` in the game folder) needs BepInEx 6, which the installer does not support yet. Add it as a per-game loader field when the first such game comes up.
+- **On Steam.** The installer finds the game through its Steam app id. If that fails, it asks for the folder.
+- **Mods ship as a zip at a stable URL.** Pin an exact version, never "latest". Thunderstore's `/package/download/<team>/<name>/<version>/` URLs and GitHub release assets both work.
+
+## The entry
+
+```powershell
+mygame = @{                      # key: lowercase letters only; also the CLI name (LeeChengMods.bat install mygame)
+  Title = 'My Game'              # shown in the picker and messages
+  AppId = '1234560'              # Steam app id (store URL / steamdb)
+  Exe   = 'MyGame.exe'           # must sit in the install folder or one folder below it
+  Mods  = @(
+    @{ Name='Some Mod 1.2.3'; Ver='1.2.3'; Url='https://thunderstore.io/package/download/Team/SomeMod/1.2.3/';
+       Sha='<sha256 of that exact zip, lowercase>';
+       Src='plugins'             # folder inside the zip to copy from ('' = zip root)
+       Files=@('*')              # what to copy from Src
+       Extra=@('manifest.json','README.md')   # files from the zip root to keep alongside it
+       Dir='Team-SomeMod'        # its folder under BepInEx\plugins
+       Clean=$true }             # wipe Dir before copying (false only if the mod keeps user files there)
+  )
+  Cfg   = @('team.somemod.cfg')  # BepInEx\config files that Uninstall removes
+  Notes = @('Shown after install: player cap, everyone needs the same version, etc.')
+}
+```
+
+Get the hash with `curl -sL <Url> | sha256sum`. Open the zip to check `Src` and `Files`. Thunderstore zips vary: some keep their DLLs under `plugins/`, others at the root.
+
+## Checklist
+
+1. Add the entry. Bump `$Version` (minor for a new game) and run `scripts/sync-legacy.sh`.
+2. Add the game to the table in `README.md` and the list in `installer/README.txt`.
+3. Test on Windows against a scratch copy of the game folder, never the real install. Copy the folder (the exe is enough for install and uninstall), then run:
+   `set MP_GAME=C:\scratch\MyGame&& set MP_NOUPDATE=1&& LeeChengMods.bat install mygame`
+   Repeat with `disable`, `enable` and `uninstall`. Uninstall must leave the folder exactly as it was.
+4. Do one real launch on the actual install, confirming that `BepInEx\LogOutput.log` shows the mod loaded, and one real lobby if the mod is multiplayer.
+5. Release it (`docs/releasing.md`).
+
+## Later, if the list grows
+
+Keep the table in the .bat while it stays readable. Every copy updates itself, so a new game reaches everyone on its next run. Consider moving the table to a `games.json` fetched at startup only once there are about 10 games, or once games need different loaders.

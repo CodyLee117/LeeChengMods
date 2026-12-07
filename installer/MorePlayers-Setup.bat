@@ -11,11 +11,11 @@ pause
 exit /b
 #>
 # ---------------------------------------------------------------------------------------------
-# More Players installer, no mod manager needed. Pick a game, then install / disable /
-# enable / uninstall BepInEx 5 + that game's More Players mod. Downloads the exact
+# Lee Cheng Mod Manager, no mod manager needed. Pick a game, then install / disable /
+# enable / uninstall BepInEx 5 + that game's mods (see docs/adding-a-game.md). Downloads the exact
 # versions below and checks their SHA-256 before touching the game.
 #
-# Usage: double-click, or  MorePlayers-Setup.bat <action> [game]
+# Usage: double-click, or  LeeChengMods.bat <action> [game]
 #   action = install | disable | enable | uninstall      game = crack | howtofish (default crack)
 # ---------------------------------------------------------------------------------------------
 $ErrorActionPreference = 'Stop'
@@ -52,10 +52,10 @@ $Games = [ordered]@{
               'Give everyone in the lobby the same mod version.')
   }
 }
-$Version = '1.2.2'
+$Version = '1.3.0'
 # Stable link first (a redirect on cocolee.co, so the repo can be renamed); GitHub raw as fallback.
 $SelfUrls = @('https://leechengmods.cocolee.co/setup.bat',
-              'https://raw.githubusercontent.com/CodyLee117/LeeChengMods/main/installer/MorePlayers-Setup.bat')
+              'https://raw.githubusercontent.com/CodyLee117/LeeChengMods/main/installer/LeeChengMods.bat')
 $Record  = 'BepInEx\.moreplayers-install.json'
 
 function Say($m, $c='Gray') { Write-Host $m -ForegroundColor $c }
@@ -192,7 +192,7 @@ function Check-Update {
 }
 
 function Disable($G, $game) { Assert-NotRunning $G; Set-Doorstop $game $false; Say "Disabled: $($G.Title) starts vanilla (BepInEx won't load). Run Enable to turn it back on." Green }
-function Enable($G, $game)  { Assert-NotRunning $G; Set-Doorstop $game $true;  Say "Enabled: More Players loads on the next launch." Green }
+function Enable($G, $game)  { Assert-NotRunning $G; Set-Doorstop $game $true;  Say "Enabled: the mods load on the next launch." Green }
 
 function Uninstall($G, $game) {
   Assert-NotRunning $G
@@ -205,11 +205,11 @@ function Uninstall($G, $game) {
   if ($rec -and $rec.installedBepInEx -and $others.Count -eq 0) {
     foreach ($f in 'winhttp.dll','doorstop_config.ini','.doorstop_version') { $p = Join-Path $game $f; if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Force } }
     Remove-Item -LiteralPath (Join-Path $game 'BepInEx') -Recurse -Force
-    Say "Uninstalled More Players and BepInEx. The game folder is back to vanilla." Green
+    Say "Uninstalled the $($G.Title) mods and BepInEx. The game folder is back to vanilla." Green
   } else {
     $p = Join-Path $game $Record; if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Force }
-    if ($others.Count -gt 0) { Say "Uninstalled More Players. BepInEx stays: other mods are in BepInEx\plugins." Green }
-    else { Say "Uninstalled More Players. BepInEx was not installed by this tool, so it stays." Green }
+    if ($others.Count -gt 0) { Say "Uninstalled the $($G.Title) mods. BepInEx stays: other mods are in BepInEx\plugins." Green }
+    else { Say "Uninstalled the $($G.Title) mods. BepInEx was not installed by this tool, so it stays." Green }
   }
   Say "Tip: Steam > $($G.Title) > Properties > Installed Files > Verify integrity also restores vanilla files."
 }

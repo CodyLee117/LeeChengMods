@@ -1,0 +1,13 @@
+name: installer copies
+on: [push, pull_request]
+jobs:
+  identical:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: legacy installer paths are byte copies of LeeChengMods.bat
+        run: |
+          cd installer
+          for f in MorePlayers-Setup.bat CRACK-MorePlayers-Setup.bat; do
+            cmp LeeChengMods.bat "$f" || { echo "::error::$f differs: run scripts/sync-legacy.sh"; exit 1; }
+          done
