@@ -31,7 +31,7 @@ $Games = [ordered]@{
       @{ Name='More Players 0.5.2'; Ver='0.5.2'; Url='https://thunderstore.io/package/download/khovanet/More_Players/0.5.2/';
          Sha='385fb4183df5e5d3a58fae57e82a51669898781fa051f09330c739b4a835b487';
          Src='plugins'; Files=@('*'); Extra=@('manifest.json','README.md'); Dir='khovanet-More_Players'; Clean=$false },
-      @{ Name='More Players Incremental Fix 0.1.0'; Ver='0.1.0'; Url='https://github.com/CodyLee117/crack-moreplayers-incrementalfix/releases/download/v0.1.0/crackmods-moreplayers-incrementalfix-0.1.0.zip';
+      @{ Name='More Players Incremental Fix 0.1.0'; Ver='0.1.0'; Url='https://github.com/CodyLee117/LeeChengMods/releases/download/v0.1.0/crackmods-moreplayers-incrementalfix-0.1.0.zip';
          Sha='e17f9cfa2426d14825d7622224367eceddea5567dc60315da56eefd2b160ed24';
          Src='crackmods-moreplayers-incrementalfix'; Files=@('*'); Extra=@(); Dir='crackmods-moreplayers-incrementalfix'; Clean=$true }
     )
@@ -52,10 +52,10 @@ $Games = [ordered]@{
               'Give everyone in the lobby the same mod version.')
   }
 }
-$Version = '1.2.1'
+$Version = '1.2.2'
 # Stable link first (a redirect on cocolee.co, so the repo can be renamed); GitHub raw as fallback.
 $SelfUrls = @('https://leechengmods.cocolee.co/setup.bat',
-              'https://raw.githubusercontent.com/CodyLee117/crack-moreplayers-incrementalfix/main/installer/MorePlayers-Setup.bat')
+              'https://raw.githubusercontent.com/CodyLee117/LeeChengMods/main/installer/MorePlayers-Setup.bat')
 $Record  = 'BepInEx\.moreplayers-install.json'
 
 function Say($m, $c='Gray') { Write-Host $m -ForegroundColor $c }

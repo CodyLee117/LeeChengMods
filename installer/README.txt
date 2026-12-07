@@ -16,6 +16,6 @@ Run the same file again to:
 Everyone in the lobby needs the same mod versions. Needs internet for the install. Windows 10/11 only.
 CRACK mod by khovanet: https://thunderstore.io/c/crack/p/khovanet/More_Players/
 How to Fish mod by Kalamies: https://thunderstore.io/c/how-to-fish/p/Kalamies/MorePlayers/
-Incremental Fix and this installer: https://github.com/CodyLee117/crack-moreplayers-incrementalfix
+Incremental Fix and this installer: https://github.com/CodyLee117/LeeChengMods
 The installer checks that repo for a newer version of itself when it starts, and asks before updating.
 CRACK-MorePlayers-Setup.bat in the repo is a copy of MorePlayers-Setup.bat, kept so older copies still update.
