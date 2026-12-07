@@ -52,7 +52,9 @@ $Games = [ordered]@{
               'Give everyone in the lobby the same mod version.')
   }
 }
-$SelfUrl = 'https://raw.githubusercontent.com/CodyLee117/crack-moreplayers-incrementalfix/main/installer/MorePlayers-Setup.bat'
+# Stable link first (a redirect on cocolee.co, so the repo can be renamed); GitHub raw as fallback.
+$SelfUrls = @('https://leechengmods.cocolee.co/setup.bat',
+              'https://raw.githubusercontent.com/CodyLee117/crack-moreplayers-incrementalfix/main/installer/MorePlayers-Setup.bat')
 $Record  = 'BepInEx\.moreplayers-install.json'
 
 function Say($m, $c='Gray') { Write-Host $m -ForegroundColor $c }
@@ -174,7 +176,8 @@ function Check-Update {
   if ($env:MP_ARG -or $env:MP_NOUPDATE -eq '1') { return }
   try {
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-    $new = (Invoke-WebRequest -Uri $SelfUrl -UseBasicParsing -TimeoutSec 10).Content
+    $new = $null
+    foreach ($u in $SelfUrls) { try { $new = (Invoke-WebRequest -Uri $u -UseBasicParsing -TimeoutSec 10).Content; break } catch { if ($u -eq $SelfUrls[-1]) { throw } } }
     if ($new -is [byte[]]) { $new = [Text.Encoding]::ASCII.GetString($new) }
     $cur = [IO.File]::ReadAllText($env:MP_SELF)
     $norm = { param($x) ($x -replace "`r`n", "`n").TrimEnd() }
@@ -223,7 +226,7 @@ function Pick-Game {
 
 # ------------------------------------------------- main -------------------------------------------------
 try {
-  Say "More Players setup (no mod manager)" Cyan
+  Say "Lee Cheng Mod Manager" Cyan
   Check-Update
   $key = Pick-Game
   if (-not $key) { Say "Nothing changed."; exit 0 }
