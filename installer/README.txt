@@ -9,7 +9,13 @@ Lee Cheng Mod Manager: co-op mods for CRACK and How to Fish, plus Raft Mod Loade
      Raft        - Raft Mod Loader launcher 2.8.15 (raftmodding.com). Needed to join the Raft Dedicated Server.
                    Installs to %LOCALAPPDATA%\LeeChengMods\Raft and adds a "Raft (modded)" Start Menu shortcut;
                    start Raft from that shortcut. The launcher downloads RML itself. No Disable/Enable for Raft.
-4. Launch the game from Steam as usual (Raft: use the "Raft (modded)" shortcut).
+                   After installing it asks "Make Steam's Play button start modded Raft?". Only on a yes: Steam closes,
+                   Raft's Steam launch option is set so Play opens the launcher (click Play there once), and RML's
+                   startGameFromSteam is set to False. Uninstall undoes both, with the same Steam close-and-reopen.
+                   If Steam won't close, nothing is changed and the line to set by hand is shown.
+                   Already installed (also by an older version)? Run the installer again, pick Raft and choose
+                   "Set up Steam's Play button": no download, nothing reinstalled; it says so if it is already set.
+4. Launch the game from Steam as usual (Raft: use the "Raft (modded)" shortcut, or Steam's Play button if you said yes).
 
 Run the same file again to:
   2 = Disable (play vanilla)

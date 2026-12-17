@@ -8,7 +8,7 @@
 2. Close the game, then double-click **LeeChengMods.bat**. If Windows says "Windows protected your PC", click More info > Run anyway.
 3. Pick the game, then **1** to install. Launch the game from Steam as usual.
 
-Raft installs a "Raft (modded)" Start Menu shortcut instead of touching the game folder; start Raft from it. Disable/Enable don't apply to Raft; Uninstall removes the launcher and shortcut.
+Raft installs a "Raft (modded)" Start Menu shortcut instead of touching the game folder; start Raft from it. After installing it can also, only if you say yes, make Steam's Play button open the launcher (Steam closes and reopens; you still click Play once in the launcher). Disable/Enable don't apply to Raft; Uninstall removes the launcher, shortcut and, with the same Steam close-and-reopen, that Steam setting.
 
 Run it again to disable (play vanilla), re-enable or uninstall. Everyone in a lobby needs the same mod versions.
 
