@@ -12,11 +12,11 @@ exit /b
 #>
 # ---------------------------------------------------------------------------------------------
 # Lee Cheng Mod Manager, no mod manager needed. Pick a game, then install / disable /
-# enable / uninstall BepInEx 5 + that game's mods (see docs/adding-a-game.md). Downloads the exact
+# enable / uninstall BepInEx 5 + that game's mods, or Raft's RML launcher (see docs/adding-a-game.md). Downloads the exact
 # versions below and checks their SHA-256 before touching the game.
 #
 # Usage: double-click, or  LeeChengMods.bat <action> [game]
-#   action = install | disable | enable | uninstall      game = crack | howtofish (default crack)
+#   action = install | disable | enable | uninstall      game = crack | howtofish | raft (default crack)
 # ---------------------------------------------------------------------------------------------
 $ErrorActionPreference = 'Stop'
 $BepInEx = @{ Name='BepInExPack 5.4.2305'; Url='https://thunderstore.io/package/download/BepInEx/BepInExPack/5.4.2305/';
@@ -24,6 +24,7 @@ $BepInEx = @{ Name='BepInExPack 5.4.2305'; Url='https://thunderstore.io/package/
 
 # Each mod: Src = folder inside its zip to copy from ('' = zip root), Files = what to copy,
 # Dir = its folder under BepInEx\plugins. Cfg = config files Uninstall removes.
+# Loader = 'bepinex' (default, when the field is absent) or 'rml' (Raft Mod Loader: Launcher + Server, no mods).
 $Games = [ordered]@{
   crack = @{
     Title = 'CRACK'; AppId = '4312190'; Exe = 'CRACK.exe'
@@ -51,12 +52,26 @@ $Games = [ordered]@{
     Notes = @('Up to 32 players (MaxPlayers in the config, counting the host).',
               'Give everyone in the lobby the same mod version.')
   }
+  raft = @{
+    Title = 'Raft'; AppId = '648800'; Exe = 'Raft.exe'; Loader = 'rml'
+    # RML itself can't be pinned: this launcher is pinned, and it downloads the current RML when it runs.
+    Launcher = @{ Name='Raft Mod Loader launcher 2.8.15'; Ver='2.8.15'; Url='https://www.raftmodding.com/launcher/2.8.15/download';
+                  Sha='0e0d1fbafaf480273459fa604ceda0376b76f9bb1e42080ebdfce7bae64ab3e4'; Raw=$true; File='RMLLauncher.exe' }
+    Notes = @('Players need Raft Mod Loader (RML) to join the Raft Dedicated Server (it uses RTCP).',
+              'The launcher downloads and updates RML itself the first time it runs. Start Raft with "Raft (modded)".')
+    # TODO(Cortana): fill in the server name and world code; shown after install. RDS clients join through the
+    # in-game Server list or a world code, not IP:port (from the RDS wiki, untested).
+    Server = @('Server name: TODO (Cortana to supply)',
+               'World code:  TODO (Cortana to supply)',
+               'Start Raft with the Raft (modded) shortcut, then join from the Server list, or enter the world code.')
+  }
 }
-$Version = '1.3.0'
+$Version = '1.4.0'
 # Stable link first (a redirect on cocolee.co, so the repo can be renamed); GitHub raw as fallback.
 $SelfUrls = @('https://leechengmods.cocolee.co/setup.bat',
               'https://raw.githubusercontent.com/CodyLee117/LeeChengMods/main/installer/LeeChengMods.bat')
 $Record  = 'BepInEx\.moreplayers-install.json'
+$RmlRecordName = '.install.json'   # Raft (rml loader): lives in the launcher folder, nothing is written to the game folder
 
 function Say($m, $c='Gray') { Write-Host $m -ForegroundColor $c }
 
@@ -113,6 +128,7 @@ function Get-Verified($pkg, $tmp, $tag) {
   Invoke-WebRequest -Uri $pkg.Url -OutFile $zip -UseBasicParsing
   $h = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
   if ($h -ne $pkg.Sha) { throw "$($pkg.Name): download doesn't match the expected file (sha256 $h). Nothing was changed." }
+  if ($pkg.Raw) { return $zip }   # a bare file (e.g. an exe), not a zip: hand back the verified download
   $out = Join-Path $tmp $tag
   Expand-Archive -LiteralPath $zip -DestinationPath $out -Force
   return $out
@@ -132,7 +148,71 @@ function Set-Doorstop($game, [bool]$on) {
   Set-Content -LiteralPath $ini -Value $t -NoNewline -Encoding ASCII
 }
 
+function Get-Loader($G) { if ($G.Loader) { $G.Loader } else { 'bepinex' } }
+
+# ---- rml loader (Raft Mod Loader): one pinned launcher exe + a Start Menu shortcut, no game-folder changes ----
+function Get-RmlDir($G) { Join-Path $env:LOCALAPPDATA ('LeeChengMods\' + $G.Title) }
+function Read-RmlRecord($G) {
+  $p = Join-Path (Get-RmlDir $G) $RmlRecordName
+  if (Test-Path -LiteralPath $p) { return Get-Content -LiteralPath $p -Raw | ConvertFrom-Json }
+  return $null
+}
+
+function Install-Rml($G, $game) {
+  Assert-NotRunning $G
+  $tmp = Join-Path $env:TEMP ("moreplayers-" + [guid]::NewGuid())
+  New-Item -ItemType Directory $tmp | Out-Null
+  try {
+    $exe = Get-Verified $G.Launcher $tmp 'launcher'
+    $dir = Get-RmlDir $G
+    $root = Join-Path $env:LOCALAPPDATA 'LeeChengMods'
+    $createdRoot = -not (Test-Path -LiteralPath $root)
+    $createdDir = -not (Test-Path -LiteralPath $dir)
+    New-Item -ItemType Directory $dir -Force | Out-Null
+    $target = Join-Path $dir $G.Launcher.File
+    Copy-Item -LiteralPath $exe -Destination $target -Force
+    $lnkDir = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
+    New-Item -ItemType Directory $lnkDir -Force | Out-Null
+    $lnk = Join-Path $lnkDir "$($G.Title) (modded).lnk"
+    $sh = New-Object -ComObject WScript.Shell
+    $s = $sh.CreateShortcut($lnk)
+    $s.TargetPath = $target; $s.WorkingDirectory = $dir; $s.Description = "Start $($G.Title) through Raft Mod Loader"
+    $s.Save()
+    [pscustomobject]@{ game = $G.Title; loader = 'rml'; launcher = $target; launcherVersion = $G.Launcher.Ver; sha256 = $G.Launcher.Sha
+                       shortcut = $lnk; createdDir = $createdDir; createdRoot = $createdRoot; date = (Get-Date).ToString('s') } |
+      ConvertTo-Json | Set-Content -LiteralPath (Join-Path $dir $RmlRecordName) -Encoding ASCII
+    Say ""
+    Say "Installed the $($G.Title) mod launcher (RML launcher $($G.Launcher.Ver)) in $dir" Green
+    Say "Start Menu shortcut: $($G.Title) (modded)"
+    foreach ($n in $G.Notes) { Say $n }
+    if ($G.Server) { Say ""; Say "Server:" Cyan; foreach ($n in $G.Server) { Say "  $n" } }
+    if ($env:MP_NORUN -eq '1') { Say "(MP_NORUN=1: not starting the launcher.)" DarkGray }
+    elseif ((Read-Host "Run the launcher now? It downloads and installs RML. [Y/n]") -notmatch '^(n|no)$') { Start-Process -FilePath $target -WorkingDirectory $dir }
+  } finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }
+}
+
+function Uninstall-Rml($G, $game) {
+  Assert-NotRunning $G
+  $dir = Get-RmlDir $G
+  $rec = Read-RmlRecord $G
+  if (-not $rec) { Say "Nothing to uninstall: this tool hasn't installed the $($G.Title) launcher." Yellow; return }
+  foreach ($p in $rec.launcher, $rec.shortcut) { if ($p -and (Test-Path -LiteralPath $p)) { Remove-Item -LiteralPath $p -Force } }
+  Remove-Item -LiteralPath (Join-Path $dir $RmlRecordName) -Force
+  $left = @(Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue)
+  if ($left.Count -eq 0) {
+    Remove-Item -LiteralPath $dir -Force
+    $root = Split-Path $dir
+    if ($rec.createdRoot -and (Test-Path -LiteralPath $root) -and @(Get-ChildItem -LiteralPath $root -Force).Count -eq 0) { Remove-Item -LiteralPath $root -Force }
+    Say "Uninstalled the $($G.Title) launcher and its shortcut. Nothing was changed in the game folder." Green
+  } else {
+    Say "Uninstalled the $($G.Title) launcher and its shortcut. Nothing was changed in the game folder." Green
+    Say "Left in place (RML's own files, not ours): $dir" Yellow
+    Say "  Delete that folder yourself if you also want RML gone. The Raft folder in Steam is untouched; RML may also keep data elsewhere (unverified: the launcher's strings don't say)."
+  }
+}
+
 function Install($G, $game) {
+  if ((Get-Loader $G) -eq 'rml') { Install-Rml $G $game; return }
   Assert-NotRunning $G
   $tmp = Join-Path $env:TEMP ("moreplayers-" + [guid]::NewGuid())
   New-Item -ItemType Directory $tmp | Out-Null
@@ -191,10 +271,12 @@ function Check-Update {
   } catch { Say "(Couldn't check for an installer update: $($_.Exception.Message))" DarkGray }
 }
 
-function Disable($G, $game) { Assert-NotRunning $G; Set-Doorstop $game $false; Say "Disabled: $($G.Title) starts vanilla (BepInEx won't load). Run Enable to turn it back on." Green }
-function Enable($G, $game)  { Assert-NotRunning $G; Set-Doorstop $game $true;  Say "Enabled: the mods load on the next launch." Green }
+function Say-RmlNoToggle($G) { Say "$($G.Title) has no disable/enable here: RML loads only when you start the game from the launcher (the Start Menu shortcut), and this tool changes nothing in the game folder. Start $($G.Title) from Steam to play without it, or Uninstall to remove the launcher." Yellow }
+function Disable($G, $game) { if ((Get-Loader $G) -eq 'rml') { Say-RmlNoToggle $G; return }; Assert-NotRunning $G; Set-Doorstop $game $false; Say "Disabled: $($G.Title) starts vanilla (BepInEx won't load). Run Enable to turn it back on." Green }
+function Enable($G, $game)  { if ((Get-Loader $G) -eq 'rml') { Say-RmlNoToggle $G; return }; Assert-NotRunning $G; Set-Doorstop $game $true;  Say "Enabled: the mods load on the next launch." Green }
 
 function Uninstall($G, $game) {
+  if ((Get-Loader $G) -eq 'rml') { Uninstall-Rml $G $game; return }
   Assert-NotRunning $G
   $rec = Read-Record $game
   foreach ($m in $G.Mods) { $d = Join-Path $game ('BepInEx\plugins\' + $m.Dir); if (Test-Path -LiteralPath $d) { Remove-Item -LiteralPath $d -Recurse -Force } }
@@ -236,11 +318,16 @@ try {
   $game = if ($env:MP_GAME -and (Test-Path -LiteralPath (Join-Path $env:MP_GAME $G.Exe))) { $env:MP_GAME } else { Find-Game $G }
   if (-not $game) { $game = Ask-Game $G }
   Say "$($G.Title) folder: $game"
-  $rec = Read-Record $game
-  $what = if ($rec.mods) { $rec.mods } elseif ($rec) { "More Players $($rec.mod)$(if ($rec.fix) {" + fix $($rec.fix)"})" }
-  $state = if (-not $rec) { 'not installed' } else {
-    $ini = Join-Path $game 'doorstop_config.ini'
-    if ((Test-Path -LiteralPath $ini) -and ((Get-Content -LiteralPath $ini -Raw) -match '(?m)^\s*enabled\s*=\s*false')) { "installed $what, DISABLED" } else { "installed $what, enabled" } }
+  if ((Get-Loader $G) -eq 'rml') {
+    $rr = Read-RmlRecord $G
+    $state = if ($rr) { "installed RML launcher $($rr.launcherVersion)" } else { 'not installed' }
+  } else {
+    $rec = Read-Record $game
+    $what = if ($rec.mods) { $rec.mods } elseif ($rec) { "More Players $($rec.mod)$(if ($rec.fix) {" + fix $($rec.fix)"})" }
+    $state = if (-not $rec) { 'not installed' } else {
+      $ini = Join-Path $game 'doorstop_config.ini'
+      if ((Test-Path -LiteralPath $ini) -and ((Get-Content -LiteralPath $ini -Raw) -match '(?m)^\s*enabled\s*=\s*false')) { "installed $what, DISABLED" } else { "installed $what, enabled" } }
+  }
   Say "Status: $state"
   $choice = $env:MP_ARG
   if (-not $choice) {

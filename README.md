@@ -1,12 +1,14 @@
 # Lee Cheng Mods
 
-**Lee Cheng Mod Manager** is a one-file Windows installer for co-op game mods. You don't need a mod manager. It finds the game through Steam, downloads BepInEx 5 and the game's mods at pinned versions, checks every download's SHA-256 against a pinned value, and can install, disable, enable or uninstall them.
+**Lee Cheng Mod Manager** is a one-file Windows installer for co-op game mods. You don't need a mod manager. It finds the game through Steam, downloads BepInEx 5 and the game's mods at pinned versions (Raft is different: it gets the Raft Mod Loader launcher), checks every download's SHA-256 against a pinned value, and can install, disable, enable or uninstall them.
 
 ## Get it
 
 1. Download **LeeChengMods.zip** from the [latest release](https://github.com/CodyLee117/LeeChengMods/releases/latest) and unzip it anywhere.
 2. Close the game, then double-click **LeeChengMods.bat**. If Windows says "Windows protected your PC", click More info > Run anyway.
 3. Pick the game, then **1** to install. Launch the game from Steam as usual.
+
+Raft installs a "Raft (modded)" Start Menu shortcut instead of touching the game folder; start Raft from it. Disable/Enable don't apply to Raft; Uninstall removes the launcher and shortcut.
 
 Run it again to disable (play vanilla), re-enable or uninstall. Everyone in a lobby needs the same mod versions.
 
@@ -16,6 +18,7 @@ Run it again to disable (play vanilla), re-enable or uninstall. Everyone in a lo
 |------|------|---------|
 | CRACK | [More Players](https://thunderstore.io/c/crack/p/khovanet/More_Players/) 0.5.2 (khovanet) + More Players Incremental Fix 0.1.0 (this repo) | 8 |
 | How to Fish | [MorePlayers](https://thunderstore.io/c/how-to-fish/p/Kalamies/MorePlayers/) 0.1.1 (Kalamies) | up to 32 |
+| Raft | [Raft Mod Loader](https://www.raftmodding.com/) launcher 2.8.15 (RML itself is fetched by the launcher, not pinned). Needed to join the Raft Dedicated Server | n/a |
 
 Adding a game: [docs/adding-a-game.md](docs/adding-a-game.md).
 

@@ -6,7 +6,7 @@ A game is one entry in the `$Games` table at the top of `installer/LeeChengMods.
 
 The installer only handles games that fit these limits:
 
-- **Unity Mono, 64-bit Windows.** It installs the BepInEx 5 x64 pack (`winhttp.dll` doorstop). An IL2CPP game (one with `GameAssembly.dll` in the game folder) needs BepInEx 6, which the installer does not support yet. Add it as a per-game loader field when the first such game comes up.
+- **Unity Mono, 64-bit Windows** (for the default `bepinex` loader). It installs the BepInEx 5 x64 pack (`winhttp.dll` doorstop). An IL2CPP game (one with `GameAssembly.dll` in the game folder) needs BepInEx 6, which the installer does not support yet; it would be a new `Loader` value (see Loader types).
 - **On Steam.** The installer finds the game through its Steam app id. If that fails, it asks for the folder.
 - **Mods ship as a zip at a stable URL.** Pin an exact version, never "latest". Thunderstore's `/package/download/<team>/<name>/<version>/` URLs and GitHub release assets both work.
 
@@ -42,6 +42,15 @@ Get the hash with `curl -sL <Url> | sha256sum`. Open the zip to check `Src` and 
    Repeat with `disable`, `enable` and `uninstall`. Uninstall must leave the folder exactly as it was.
 4. Do one real launch on the actual install, confirming that `BepInEx\LogOutput.log` shows the mod loaded, and one real lobby if the mod is multiplayer.
 5. Release it (`docs/releasing.md`).
+
+## Loader types
+
+An entry's optional `Loader` field picks how the game is modded. Absent means `'bepinex'`, which is everything above.
+
+- **`bepinex`** (default): BepInEx 5 plus `Mods`, written into the game folder. Disable/Enable flip `doorstop_config.ini`.
+- **`rml`** (Raft Mod Loader): the game folder is never touched. The entry has no `Mods`/`Cfg`; instead `Launcher` (`Name`, `Ver`, `Url`, pinned `Sha`, `Raw=$true` for a bare exe rather than a zip, `File` name) is downloaded through the same hash check into `%LOCALAPPDATA%\LeeChengMods\<Title>\`, with a "<Title> (modded)" Start Menu shortcut and an `.install.json` record. The launcher fetches the current RML itself, so RML can't be pinned. `Server` (optional) is shown after install for connection details. Uninstall removes only the exe, shortcut and record (and the folder if it is then empty); Disable/Enable print a message and do nothing. Test with `LOCALAPPDATA` and `APPDATA` set to a scratch folder and `MP_NORUN=1` so the launcher is not started.
+
+A new loader is a new `Loader` value with its own Install/Uninstall branch in the .bat, selected through `Get-Loader`.
 
 ## Later, if the list grows
 

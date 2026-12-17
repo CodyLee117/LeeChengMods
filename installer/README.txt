@@ -1,4 +1,4 @@
-Lee Cheng Mod Manager: co-op mods for CRACK and How to Fish. You don't need a mod manager.
+Lee Cheng Mod Manager: co-op mods for CRACK and How to Fish, plus Raft Mod Loader for Raft. You don't need a mod manager.
 
 1. Close the game.
 2. Unzip this folder anywhere, then double-click LeeChengMods.bat.
@@ -6,7 +6,10 @@ Lee Cheng Mod Manager: co-op mods for CRACK and How to Fish. You don't need a mo
 3. Pick the game, then 1 to install. It finds the game through Steam and downloads BepInEx 5.4.2305 and the game's mods. It checks every download's SHA-256 against a pinned value:
      CRACK       - More Players 0.5.2 (khovanet, thunderstore.io) + More Players Incremental Fix 0.1.0 (GitHub). 8-player crews.
      How to Fish - More Players 0.1.1 (Kalamies, thunderstore.io). Up to 32 players.
-4. Launch the game from Steam as usual.
+     Raft        - Raft Mod Loader launcher 2.8.15 (raftmodding.com). Needed to join the Raft Dedicated Server.
+                   Installs to %LOCALAPPDATA%\LeeChengMods\Raft and adds a "Raft (modded)" Start Menu shortcut;
+                   start Raft from that shortcut. The launcher downloads RML itself. No Disable/Enable for Raft.
+4. Launch the game from Steam as usual (Raft: use the "Raft (modded)" shortcut).
 
 Run the same file again to:
   2 = Disable (play vanilla)
