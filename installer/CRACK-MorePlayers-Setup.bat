@@ -60,8 +60,8 @@ $Games = [ordered]@{
     Notes = @('Players need Raft Mod Loader (RML) to join the Raft Dedicated Server (it uses RTCP).',
               'The launcher downloads and updates RML itself the first time it runs. Start Raft with "Raft (modded)".')
     # Server details from Cortana (RDS 0.0.28, 2026-12-17). The world code changes on every server restart, so it is
-    # not listed here; the password is never put in this file (it is published): players ask Cody for it.
-    Server = @('Server name: LeeCheng (password protected: ask Cody for the password)',
+    # not listed here. The password is left out on purpose: players already know it (Cody, 2026-12-17 03:09Z).
+    Server = @('Server name: LeeCheng (password protected)',
                'Start Raft with the Raft (modded) shortcut, open the Server list and search "LeeCheng".',
                'A world code also works, but it changes whenever the server restarts: ask for the current one.')
   }
