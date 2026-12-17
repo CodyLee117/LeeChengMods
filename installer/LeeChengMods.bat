@@ -66,7 +66,7 @@ $Games = [ordered]@{
                'A world code also works, but it changes whenever the server restarts: ask for the current one.')
   }
 }
-$Version = '1.4.0'
+$Version = '1.4.1'
 # Stable link first (a redirect on cocolee.co, so the repo can be renamed); GitHub raw as fallback.
 $SelfUrls = @('https://leechengmods.cocolee.co/setup.bat',
               'https://raw.githubusercontent.com/CodyLee117/LeeChengMods/main/installer/LeeChengMods.bat')
@@ -152,6 +152,7 @@ function Get-Loader($G) { if ($G.Loader) { $G.Loader } else { 'bepinex' } }
 
 # ---- rml loader (Raft Mod Loader): one pinned launcher exe + a Start Menu shortcut, no game-folder changes ----
 function Get-RmlDir($G) { Join-Path $env:LOCALAPPDATA ('LeeChengMods\' + $G.Title) }
+function Get-RmlLnk($G) { Join-Path $env:APPDATA ('Microsoft\Windows\Start Menu\Programs\' + "$($G.Title) (modded).lnk") }
 function Read-RmlRecord($G) {
   $p = Join-Path (Get-RmlDir $G) $RmlRecordName
   if (Test-Path -LiteralPath $p) { return Get-Content -LiteralPath $p -Raw | ConvertFrom-Json }
@@ -166,14 +167,14 @@ function Install-Rml($G, $game) {
     $exe = Get-Verified $G.Launcher $tmp 'launcher'
     $dir = Get-RmlDir $G
     $root = Join-Path $env:LOCALAPPDATA 'LeeChengMods'
-    $createdRoot = -not (Test-Path -LiteralPath $root)
-    $createdDir = -not (Test-Path -LiteralPath $dir)
+    $prev = Read-RmlRecord $G
+    $createdRoot = if ($prev) { [bool]$prev.createdRoot } else { -not (Test-Path -LiteralPath $root) }
+    $createdDir = if ($prev) { [bool]$prev.createdDir } else { -not (Test-Path -LiteralPath $dir) }
     New-Item -ItemType Directory $dir -Force | Out-Null
     $target = Join-Path $dir $G.Launcher.File
     Copy-Item -LiteralPath $exe -Destination $target -Force
-    $lnkDir = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
-    New-Item -ItemType Directory $lnkDir -Force | Out-Null
-    $lnk = Join-Path $lnkDir "$($G.Title) (modded).lnk"
+    $lnk = Get-RmlLnk $G
+    New-Item -ItemType Directory (Split-Path $lnk) -Force | Out-Null
     $sh = New-Object -ComObject WScript.Shell
     $s = $sh.CreateShortcut($lnk)
     $s.TargetPath = $target; $s.WorkingDirectory = $dir; $s.Description = "Start $($G.Title) through Raft Mod Loader"
@@ -196,7 +197,13 @@ function Uninstall-Rml($G, $game) {
   $dir = Get-RmlDir $G
   $rec = Read-RmlRecord $G
   if (-not $rec) { Say "Nothing to uninstall: this tool hasn't installed the $($G.Title) launcher." Yellow; return }
-  foreach ($p in $rec.launcher, $rec.shortcut) { if ($p -and (Test-Path -LiteralPath $p)) { Remove-Item -LiteralPath $p -Force } }
+  # Paths are rebuilt here, not read from the record: an ASCII record turns a non-ASCII user folder into '?'.
+  $stuck = @()
+  foreach ($p in (Join-Path $dir $G.Launcher.File), (Get-RmlLnk $G)) {
+    if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue }
+    if (Test-Path -LiteralPath $p) { $stuck += $p }
+  }
+  if ($stuck) { Say "Couldn't remove: $($stuck -join ', ') (is it open?). Nothing else changed." Red; return }
   Remove-Item -LiteralPath (Join-Path $dir $RmlRecordName) -Force
   $left = @(Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue)
   if ($left.Count -eq 0) {
@@ -315,9 +322,12 @@ try {
   $key = Pick-Game
   if (-not $key) { Say "Nothing changed."; exit 0 }
   $G = $Games[$key]
-  $game = if ($env:MP_GAME -and (Test-Path -LiteralPath (Join-Path $env:MP_GAME $G.Exe))) { $env:MP_GAME } else { Find-Game $G }
-  if (-not $game) { $game = Ask-Game $G }
-  Say "$($G.Title) folder: $game"
+  $game = $null
+  if ((Get-Loader $G) -ne 'rml') {  # RML is a standalone launcher: it never touches the game folder
+    $game = if ($env:MP_GAME -and (Test-Path -LiteralPath (Join-Path $env:MP_GAME $G.Exe))) { $env:MP_GAME } else { Find-Game $G }
+    if (-not $game) { $game = Ask-Game $G }
+    Say "$($G.Title) folder: $game"
+  }
   if ((Get-Loader $G) -eq 'rml') {
     $rr = Read-RmlRecord $G
     $state = if ($rr) { "installed RML launcher $($rr.launcherVersion)" } else { 'not installed' }
