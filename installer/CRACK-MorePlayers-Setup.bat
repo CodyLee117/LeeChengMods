@@ -59,11 +59,11 @@ $Games = [ordered]@{
                   Sha='0e0d1fbafaf480273459fa604ceda0376b76f9bb1e42080ebdfce7bae64ab3e4'; Raw=$true; File='RMLLauncher.exe' }
     Notes = @('Players need Raft Mod Loader (RML) to join the Raft Dedicated Server (it uses RTCP).',
               'The launcher downloads and updates RML itself the first time it runs. Start Raft with "Raft (modded)".')
-    # TODO(Cortana): fill in the server name and world code; shown after install. RDS clients join through the
-    # in-game Server list or a world code, not IP:port (from the RDS wiki, untested).
-    Server = @('Server name: TODO (Cortana to supply)',
-               'World code:  TODO (Cortana to supply)',
-               'Start Raft with the Raft (modded) shortcut, then join from the Server list, or enter the world code.')
+    # Server details from Cortana (RDS 0.0.28, 2026-12-17). The world code changes on every server restart, so it is
+    # not listed here; the password is never put in this file (it is published): players ask Cody for it.
+    Server = @('Server name: Mollyland Raft (password protected: ask Cody for the password)',
+               'Start Raft with the Raft (modded) shortcut, open the Server list and search "Mollyland Raft".',
+               'A world code also works, but it changes whenever the server restarts: ask for the current one.')
   }
 }
 $Version = '1.4.0'
