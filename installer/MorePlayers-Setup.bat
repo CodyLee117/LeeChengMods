@@ -60,7 +60,8 @@ $Games = [ordered]@{
                   Sha='0e0d1fbafaf480273459fa604ceda0376b76f9bb1e42080ebdfce7bae64ab3e4'; Raw=$true; File='RMLLauncher.exe' }
     Notes = @('Players need Raft Mod Loader (RML) to join the Raft Dedicated Server (it uses RTCP).',
               'The launcher downloads and updates RML itself the first time it runs. Start Raft with "Raft (modded)",',
-              'or, if you said yes to the Steam question, with Steam''s Play button (it opens the launcher; click Play there once).')
+              'or, if you said yes to the Steam question, with Steam''s Play button (it opens the launcher; click Play there once).',
+              'The launcher may first say a new version is available: choose "Update Now" ("Later" closes it).')
     # Server details from Cortana (RDS 0.0.28, 2026-12-17). The world code changes on every server restart, so it is
     # not listed here. The password is left out on purpose: players already know it (Cody, 2026-12-17 03:09Z).
     Server = @('Server name: LeeCheng (password protected)',
